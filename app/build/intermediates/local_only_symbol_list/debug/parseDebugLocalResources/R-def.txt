@@ -203,6 +203,7 @@ id spinner_establishment
 id spinner_ind
 id spinner_industry
 id spinner_status
+id textView
 id textView3
 id textView4
 id textView5
@@ -244,7 +245,6 @@ id tvSignIn
 id tvTitle
 id tvUserName
 id tvUserRole
-id tv_applicant_email
 id tv_applicant_name
 id tv_applicant_resume
 id tv_applied_job_details

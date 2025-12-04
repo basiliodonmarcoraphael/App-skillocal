@@ -41,6 +41,8 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     // -------------------------------
     private ImageView headerProfileImage;
     private TextView headerProfileName;
+
+    private TextView headerProfileRole;
     private ActivityResultLauncher<String> imagePicker;
     // -------------------------------
 
@@ -55,7 +57,18 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         String role = getSharedPreferences("MyRole", MODE_PRIVATE)
-                .getString("role", "Worker"); // default employee
+                .getString("role", "Worker");
+
+        String fName = getSharedPreferences("MyRole", MODE_PRIVATE)
+                .getString("fName", "fName"); // default employee
+
+        String mName = getSharedPreferences("MyRole", MODE_PRIVATE)
+                .getString("mName", "mName"); // default employee
+
+        String lName = getSharedPreferences("MyRole", MODE_PRIVATE)
+                .getString("lName", "lName"); // default employee
+
+
 
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
@@ -80,11 +93,11 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         View headerView = navigationView.getHeaderView(0);
         headerProfileImage = headerView.findViewById(R.id.imgProfileHeader);
         headerProfileName = headerView.findViewById(R.id.tvHeaderName);
-        TextView headerProfileRole = headerView.findViewById(R.id.tvHeaderRole); // new line for role
+        headerProfileRole = headerView.findViewById(R.id.tvHeaderRole); // new line for role
 
         SharedPreferences userPrefs = getSharedPreferences("UserAccount", MODE_PRIVATE);
-        headerProfileName.setText(userPrefs.getString("name", "Your Name"));
-        headerProfileRole.setText(userPrefs.getString("role", "Worker")); // set role
+        headerProfileName.setText(userPrefs.getString("name", fName + " " + mName + " " + lName));
+        headerProfileRole.setText(userPrefs.getString("role", role)); // set role
 
         String savedImg = userPrefs.getString("profile_image", null);
         if (savedImg != null) headerProfileImage.setImageURI(Uri.parse(savedImg));
