@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="12dp"
+    android:background="@color/white"
+    android:layout_marginBottom="10dp"
+    android:elevation="4dp">
+
+    <!-- Job Information -->
+    <TextView
+        android:id="@+id/tv_job_name"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Job Title Placeholder"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:textColor="@color/black"
+        android:layout_marginBottom="8dp" />
+
+    <!-- Action Buttons Row -->
+    <LinearLayout
+        android:orientation="horizontal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="end">
+
+        <ImageView
+            android:id="@+id/btn_applicant"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginEnd="16dp"
+            android:contentDescription="Edit"
+            android:src="@drawable/ic_manage_users"
+            app:tint="#4E7DEB" />
+
+        <ImageView
+            android:id="@+id/btn_edit_job"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@drawable/ic_edit"
+            android:layout_marginEnd="16dp"
+            android:contentDescription="Edit"
+            app:tint="@color/highlight" />
+
+        <ImageView
+            android:id="@+id/btn_delete_job"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@drawable/ic_delete"
+            android:contentDescription="Delete"
+            app:tint="@color/accent" />
+    </LinearLayout>
+
+</LinearLayout>
