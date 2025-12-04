@@ -11,7 +11,7 @@
         android:id="@+id/textView"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="git remote add origin https://github.com/basiliodonmarcoraphael/App-skillocal.git" />
+        android:text="" />
 
     <ImageView
         android:id="@+id/imgProfileHeader"

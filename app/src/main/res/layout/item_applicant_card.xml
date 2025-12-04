@@ -33,14 +33,14 @@
         android:visibility="gone"
         android:paddingTop="8dp">
 
-        <TextView
-            android:id="@+id/tv_applicant_email"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Email: example@example.com"
-            android:textSize="14sp"
-            android:textColor="@color/gray"
-            android:layout_marginBottom="4dp"/>
+<!--        <TextView-->
+<!--            android:id="@+id/tv_applicant_email"-->
+<!--            android:layout_width="match_parent"-->
+<!--            android:layout_height="wrap_content"-->
+<!--            android:text="Email: example@example.com"-->
+<!--            android:textSize="14sp"-->
+<!--            android:textColor="@color/gray"-->
+<!--            android:layout_marginBottom="4dp"/>-->
 
         <TextView
             android:id="@+id/tv_applicant_resume"

@@ -7,6 +7,12 @@
     android:background="@color/primary"
     android:gravity="center_horizontal">
 
+    <TextView
+        android:id="@+id/textView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="" />
+
     <ImageView
         android:id="@+id/imgProfileHeader"
         android:layout_width="80dp"
