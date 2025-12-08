@@ -61,7 +61,16 @@
             android:orientation="vertical"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingBottom="100dp"/>
+            android:paddingBottom="100dp">
+
+        <Button
+        android:id="@+id/btn_close_hiring"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Close Hiring"
+        android:layout_margin="16dp"/>
+
+        </LinearLayout>
     </ScrollView>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -156,6 +156,11 @@ public class JobVacancyActivity extends AppCompatActivity {
         return result;
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadJobs();   // always refresh when coming back
+    }
 
     private void loadJobs() {
         // Load Establishments
@@ -195,6 +200,12 @@ public class JobVacancyActivity extends AppCompatActivity {
         ImageView btnApplicant = itemView.findViewById(R.id.btn_applicant);
         List<JobApplication> jobList = filterByJobVacancyId(jobApp, job.getVacancy_id());
 
+        // 🔥 Hide edit & delete buttons if job is CLOSED
+        if ("Closed".equalsIgnoreCase(job.getStatus())) {
+            btnEdit.setVisibility(View.GONE);
+            btnDelete.setVisibility(View.GONE);
+        }
+
         String estName = Objects.requireNonNull(findEstablishmentById(establishments, job.getEstablishment_id()))
                 .getEstablishmentName();
         String info = job.getJob_title() + " at " + estName + " - " + job.getStatus()
@@ -216,6 +227,8 @@ public class JobVacancyActivity extends AppCompatActivity {
         });
         btnApplicant.setOnClickListener(v -> {
             Intent intent = new Intent(this, ApplicantsListActivity.class);
+            intent.putExtra("vacancy_id", job.getVacancy_id());
+            intent.putExtra("status", job.getStatus());
             intent.putExtra("applications_list", new JobApplicationList(jobList));
             startActivity(intent);
         });

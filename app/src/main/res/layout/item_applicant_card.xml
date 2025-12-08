@@ -1,5 +1,4 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:orientation="vertical"
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:padding="12dp"
@@ -7,48 +6,74 @@
     android:layout_marginVertical="6dp"
     android:elevation="2dp">
 
+    <!-- Hired Checkbox (Top Right) -->
+    <LinearLayout
+        android:id="@+id/layout_hired"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_alignParentRight="true"
+        android:layout_marginBottom="6dp"
+        android:layout_marginTop="2dp"
+        android:layout_marginEnd="4dp">
+
+        <TextView
+            android:id="@+id/tv_hired_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Hired"
+            android:textSize="14sp"
+            android:textColor="@color/black"
+            android:layout_marginEnd="6dp"/>
+
+        <CheckBox
+            android:id="@+id/checkbox_hired"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"/>
+    </LinearLayout>
+
+    <!-- Applicant Name -->
     <TextView
         android:id="@+id/tv_applicant_name"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Applicant Name"
         android:textStyle="bold"
         android:textSize="16sp"
-        android:textColor="@color/black" />
+        android:textColor="@color/black"
+        android:layout_toLeftOf="@id/layout_hired"
+        android:layout_alignParentLeft="true"
+        android:layout_marginTop="2dp"/>
 
+    <!-- View Details Button -->
     <Button
         android:id="@+id/btn_view_details"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="View Details"
         android:layout_marginTop="8dp"
+        android:layout_below="@id/tv_applicant_name"
         android:backgroundTint="@color/primary"
         android:textColor="@color/white"/>
 
+    <!-- Hidden resume/details -->
     <LinearLayout
         android:id="@+id/layout_applicant_details"
-        android:orientation="vertical"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:visibility="gone"
-        android:paddingTop="8dp">
-
-<!--        <TextView-->
-<!--            android:id="@+id/tv_applicant_email"-->
-<!--            android:layout_width="match_parent"-->
-<!--            android:layout_height="wrap_content"-->
-<!--            android:text="Email: example@example.com"-->
-<!--            android:textSize="14sp"-->
-<!--            android:textColor="@color/gray"-->
-<!--            android:layout_marginBottom="4dp"/>-->
+        android:layout_below="@id/btn_view_details"
+        android:orientation="vertical"
+        android:paddingTop="8dp"
+        android:visibility="gone">
 
         <TextView
             android:id="@+id/tv_applicant_resume"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Resume: Sample resume details here"
-            android:textSize="14sp"
+            android:text="Resume details..."
             android:textColor="@color/gray"
-            android:layout_marginBottom="4dp"/>
+            android:textSize="14sp"/>
     </LinearLayout>
-</LinearLayout>
+
+</RelativeLayout>
