@@ -26,8 +26,8 @@ public class JobApplicationActivity extends AppCompatActivity {
     ApiServiceWorker api = ApiInstance.getApiWorker();
     private EditText etFullName, etBirthDate, etBirthPlace,
             etHeight, etWeight, etGraduateInstitution, etGraduateCourse,
-            etTertiaryInstitution, etTertiaryCourse, etSecondaryInstitution,etPrimaryInstitution, etSex, etCivilStatus;
-//    private Spinner spinnerSex, spinnerCivilStatus;
+            etTertiaryInstitution, etTertiaryCourse, etSecondaryInstitution, etPrimaryInstitution, etSex, etCivilStatus;
+
     private Button btnSubmit;
     private ImageView iconBack;
 
@@ -48,8 +48,8 @@ public class JobApplicationActivity extends AppCompatActivity {
         etFullName = findViewById(R.id.et_full_name);
         etBirthDate = findViewById(R.id.et_birth_date);
         etBirthPlace = findViewById(R.id.et_birth_place);
-        etSex = findViewById(R.id.et_sex);  // previously EditText, now Spinner
-        etCivilStatus = findViewById(R.id.et_civil_status); // previously EditText, now Spinner
+        etSex = findViewById(R.id.et_sex);
+        etCivilStatus = findViewById(R.id.et_civil_status);
         etHeight = findViewById(R.id.et_height);
         etWeight = findViewById(R.id.et_weight);
         etGraduateInstitution = findViewById(R.id.et_graduate_institution);
@@ -66,63 +66,51 @@ public class JobApplicationActivity extends AppCompatActivity {
         // Back button
         iconBack.setOnClickListener(v -> finish());
 
-        // Setup Spinners
-//        setupSpinners();
-
-        // Birth date picker
-//        etBirthDate.setOnClickListener(v -> {
-//            final Calendar calendar = Calendar.getInstance();
-//            int year = calendar.get(Calendar.YEAR);
-//            int month = calendar.get(Calendar.MONTH);
-//            int day = calendar.get(Calendar.DAY_OF_MONTH);
-//
-//            DatePickerDialog datePickerDialog = new DatePickerDialog(this,
-//                    (view, selectedYear, selectedMonth, selectedDay) -> {
-//                        String date = (selectedMonth + 1) + "/" + selectedDay + "/" + selectedYear;
-//                        etBirthDate.setText(date);
-//                    }, year, month, day);
-//            datePickerDialog.show();
-//        });
-
         // Submit button saves temporarily in SharedPreferences
         btnSubmit.setOnClickListener(v -> saveJobApplication());
 
         loadJobApplicationDetails(); //load job application details/job seeker info
         loadUser(); //load user details
+
+        // >>> ADDED: Load saved local inputs
+        loadSavedFields();
     }
 
-    private void setupSpinners() {
-        // Sex options
-//        String[] sexOptions = {"Male", "Female"};
-//        ArrayAdapter<String> sexAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, sexOptions);
-//        sexAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-//        spinnerSex.setAdapter(sexAdapter);
-//
-//        // Civil Status options
-//        String[] civilStatusOptions = {"Single", "Married", "Widowed", "Separated", "Divorced"};
-//        ArrayAdapter<String> civilStatusAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, civilStatusOptions);
-//        civilStatusAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-//        spinnerCivilStatus.setAdapter(civilStatusAdapter);
+    // >>> ADDED: Method to load saved fields locally
+    private void loadSavedFields() {
+        etFullName.setText(sharedPreferences.getString("full_name_local", ""));
+        etBirthDate.setText(sharedPreferences.getString("birth_date_local", ""));
+        etBirthPlace.setText(sharedPreferences.getString("birth_place_local", ""));
+        etSex.setText(sharedPreferences.getString("sex_local", ""));
+        etCivilStatus.setText(sharedPreferences.getString("civil_status_local", ""));
+        etHeight.setText(sharedPreferences.getString("height_local", ""));
+        etWeight.setText(sharedPreferences.getString("weight_local", ""));
+        etGraduateInstitution.setText(sharedPreferences.getString("graduate_institution_local", ""));
+        etGraduateCourse.setText(sharedPreferences.getString("graduate_course_local", ""));
+        etTertiaryInstitution.setText(sharedPreferences.getString("tertiary_institution_local", ""));
+        etTertiaryCourse.setText(sharedPreferences.getString("tertiary_course_local", ""));
+        etSecondaryInstitution.setText(sharedPreferences.getString("secondary_institution_local", ""));
+        etPrimaryInstitution.setText(sharedPreferences.getString("primary_institution_local", ""));
     }
 
     private void saveJobApplication() {
-//        SharedPreferences.Editor editor = sharedPreferences.edit();
-//        editor.putString("full_name", etFullName.getText().toString());
-//        editor.putString("birth_date", etBirthDate.getText().toString());
-//        editor.putString("birth_place", etBirthPlace.getText().toString());
-//        editor.putString("sex", etSex.getText().toString());
-//        editor.putString("civil_status", etCivilStatus.getText().toString());
-//        editor.putString("height", etHeight.getText().toString());
-//        editor.putString("weight", etWeight.getText().toString());
-//        editor.putString("graduate_institution", etGraduateInstitution.getText().toString());
-//        editor.putString("graduate_course", etGraduateCourse.getText().toString());
-//        editor.putString("tertiary_institution", etTertiaryInstitution.getText().toString());
-//        editor.putString("tertiary_course", etTertiaryCourse.getText().toString());
-//        editor.putString("secondary_institution", etSecondaryInstitution.getText().toString());
-//        editor.putString("primary_institution", etPrimaryInstitution.getText().toString());
-//        editor.apply();
 
-//        Toast.makeText(this, "Job application saved temporarily!", Toast.LENGTH_SHORT).show();
+        // >>> ADDED: Save inputs locally
+        SharedPreferences.Editor editor = sharedPreferences.edit();
+        editor.putString("full_name_local", etFullName.getText().toString());
+        editor.putString("birth_date_local", etBirthDate.getText().toString());
+        editor.putString("birth_place_local", etBirthPlace.getText().toString());
+        editor.putString("sex_local", etSex.getText().toString());
+        editor.putString("civil_status_local", etCivilStatus.getText().toString());
+        editor.putString("height_local", etHeight.getText().toString());
+        editor.putString("weight_local", etWeight.getText().toString());
+        editor.putString("graduate_institution_local", etGraduateInstitution.getText().toString());
+        editor.putString("graduate_course_local", etGraduateCourse.getText().toString());
+        editor.putString("tertiary_institution_local", etTertiaryInstitution.getText().toString());
+        editor.putString("tertiary_course_local", etTertiaryCourse.getText().toString());
+        editor.putString("secondary_institution_local", etSecondaryInstitution.getText().toString());
+        editor.putString("primary_institution_local", etPrimaryInstitution.getText().toString());
+        editor.apply();
 
         String fullName = etFullName.getText().toString().trim();
         String birthDate = etBirthDate.getText().toString().trim();
@@ -138,9 +126,6 @@ public class JobApplicationActivity extends AppCompatActivity {
         String secondaryInstitution = etSecondaryInstitution.getText().toString().trim();
         String primaryInstitution = etPrimaryInstitution.getText().toString().trim();
 
-
-
-        // SUCCESS — now allow closing
         JobApplicationDetails jobDetails = new JobApplicationDetails(
                 fullName,
                 civilStatus,
@@ -161,10 +146,9 @@ public class JobApplicationActivity extends AppCompatActivity {
     }
 
     private void loadJobApplicationDetails() {
-        //fetch details of user based on user_id from db
         api.getJobApplicationDetailsByUserId(
-                "*",                     // select all columns
-                "eq." + currentId         // Supabase filter
+                "*",
+                "eq." + currentId
         ).enqueue(new Callback<List<JobApplicationDetails>>() {
             @Override
             public void onResponse(@NonNull Call<List<JobApplicationDetails>> call, @NonNull Response<List<JobApplicationDetails>> response) {
@@ -180,13 +164,6 @@ public class JobApplicationActivity extends AppCompatActivity {
                         if (e.getBirthplace() != null) {
                             etBirthPlace.setText(e.getBirthplace());
                         }
-
-                        // transferred to loadUser
-//                        if (e.getBirthDate() != null) {
-//                            etBirthDate.setText(e.getBirthDate());
-//                        }
-
-
                         if (e.getHeight() != null) {
                             etHeight.setText(e.getHeight());
                         }
@@ -224,10 +201,9 @@ public class JobApplicationActivity extends AppCompatActivity {
     }
 
     private void loadUser() {
-        //fetch details of user based on user_id from db
         api.getUserByUserId(
-                "*",                     // select all columns
-                "eq." + currentId         // Supabase filter
+                "*",
+                "eq." + currentId
         ).enqueue(new Callback<List<User>>() {
             @Override
             public void onResponse(@NonNull Call<List<User>> call, @NonNull Response<List<User>> response) {
@@ -243,19 +219,19 @@ public class JobApplicationActivity extends AppCompatActivity {
                         String suffix = "";
                         String full_name = "";
                         if (e.getFName() != null) {
-                            firstName =e.getFName();
+                            firstName = e.getFName();
                         }
                         if (e.getMName() != null) {
-                            middleName =e.getMName();
+                            middleName = e.getMName();
                         }
                         if (e.getLName() != null) {
-                            lastName =e.getLName();
+                            lastName = e.getLName();
                         }
                         if (e.getSuffix() != null) {
-                            suffix =e.getSuffix();
+                            suffix = e.getSuffix();
                         }
 
-                        full_name = firstName + " " + middleName + " " + lastName + " " + suffix ;
+                        full_name = firstName + " " + middleName + " " + lastName + " " + suffix;
 
                         etFullName.setText(full_name);
 
@@ -280,7 +256,7 @@ public class JobApplicationActivity extends AppCompatActivity {
         });
     }
 
-    private void updateJobApplicationDetails(JobApplicationDetails jobApplicationDetails, Integer jobApplicationDetailsId){
+    private void updateJobApplicationDetails(JobApplicationDetails jobApplicationDetails, Integer jobApplicationDetailsId) {
 
         String idFilter = "eq." + jobApplicationDetailsId;
         Log.d("API", "ID: " + idFilter);
@@ -305,6 +281,3 @@ public class JobApplicationActivity extends AppCompatActivity {
         });
     }
 }
-
-
-
