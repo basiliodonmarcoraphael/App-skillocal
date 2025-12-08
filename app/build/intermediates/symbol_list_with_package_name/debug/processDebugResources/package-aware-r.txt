@@ -3267,6 +3267,7 @@ id btn_applicant
 id btn_apply
 id btn_apply_job
 id btn_back
+id btn_close_hiring
 id btn_delete_eligibility
 id btn_delete_est
 id btn_delete_job
@@ -3296,6 +3297,7 @@ id chain
 id chain2
 id chains
 id checkbox
+id checkbox_hired
 id checked
 id chronometer
 id circle_center
@@ -3499,6 +3501,7 @@ id layout_applicants_list
 id layout_eligibility
 id layout_employer
 id layout_establishments
+id layout_hired
 id layout_job_details
 id layout_jobs
 id layout_jobs_applied
@@ -3840,6 +3843,7 @@ id tv_employment_type
 id tv_est_count
 id tv_est_name
 id tv_establishment
+id tv_hired_label
 id tv_industry
 id tv_job_card_title
 id tv_job_count

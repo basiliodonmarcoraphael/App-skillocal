@@ -3,7 +3,6 @@ package com.example.skillocal_final;
 import java.util.List;
 import retrofit2.Call;
 import retrofit2.http.Body;
-import retrofit2.http.DELETE;
 import retrofit2.http.GET;
 import retrofit2.http.PATCH;
 import retrofit2.http.POST;
@@ -97,6 +96,22 @@ public interface ApiService {
 
     @POST("Users")
     Call<Void> registerUser(@Body UserRegistration user);
+
+
+
+
+    @PATCH("JobApplication")
+    Call<Void> updateApplicationStatus(
+            @Query("user_id") String userIdFilter,
+            @Query("job_vacancy_id") String vacancyIdFilter,
+            @Body ApplicationStatusRequest body
+    );
+
+    @PATCH("JobVacancy")
+    Call<Void> updateJobVacancyStatus(
+            @Query("vacancy_id") String vacancyIdFilter,
+            @Body JobVacancyStatusUpdate status
+    );
 
 
 }

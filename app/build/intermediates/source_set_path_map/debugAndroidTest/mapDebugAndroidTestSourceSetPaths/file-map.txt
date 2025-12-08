@@ -1,0 +1,5 @@
+com.example.skillocal_final.test.app-core-1.7.0-0 C:\Users\HP\.gradle\caches\8.11.1\transforms\0c82f60b8d2bf5154a09164253cd1169\transformed\core-1.7.0\res
+com.example.skillocal_final.test.app-androidTest-1 C:\Users\HP\Documents\App-skillocal\app\build\generated\res\resValues\androidTest\debug
+com.example.skillocal_final.test.app-mergeDebugAndroidTestResources-2 C:\Users\HP\Documents\App-skillocal\app\build\intermediates\incremental\debugAndroidTest\mergeDebugAndroidTestResources\merged.dir
+com.example.skillocal_final.test.app-mergeDebugAndroidTestResources-3 C:\Users\HP\Documents\App-skillocal\app\build\intermediates\incremental\debugAndroidTest\mergeDebugAndroidTestResources\stripped.dir
+com.example.skillocal_final.test.app-debugAndroidTest-4 C:\Users\HP\Documents\App-skillocal\app\build\intermediates\merged_res\debugAndroidTest\mergeDebugAndroidTestResources

@@ -1,0 +1,3 @@
+com.example.skillocal_final.test
+style WhiteBackgroundDialogTheme
+style WhiteBackgroundTheme

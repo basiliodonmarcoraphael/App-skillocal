@@ -3266,6 +3266,7 @@ int id btn_applicant 0x7f080071
 int id btn_apply 0x7f080072
 int id btn_apply_job 0x7f080073
 int id btn_back 0x7f080074
+int id btn_close_hiring 0x7f0802da
 int id btn_delete_eligibility 0x7f080075
 int id btn_delete_est 0x7f080076
 int id btn_delete_job 0x7f080077
@@ -3295,6 +3296,7 @@ int id chain 0x7f08008e
 int id chain2 0x7f08008f
 int id chains 0x7f080090
 int id checkbox 0x7f080091
+int id checkbox_hired 0x7f0802db
 int id checked 0x7f080092
 int id chronometer 0x7f080093
 int id circle_center 0x7f080094
@@ -3498,6 +3500,7 @@ int id layout_applicants_list 0x7f080159
 int id layout_eligibility 0x7f08015a
 int id layout_employer 0x7f08015b
 int id layout_establishments 0x7f08015c
+int id layout_hired 0x7f0802dc
 int id layout_job_details 0x7f08015d
 int id layout_jobs 0x7f08015e
 int id layout_jobs_applied 0x7f08015f
@@ -3839,6 +3842,7 @@ int id tv_employment_type 0x7f0802ae
 int id tv_est_count 0x7f0802af
 int id tv_est_name 0x7f0802b0
 int id tv_establishment 0x7f0802b1
+int id tv_hired_label 0x7f0802dd
 int id tv_industry 0x7f0802b2
 int id tv_job_card_title 0x7f0802b3
 int id tv_job_count 0x7f0802b4
