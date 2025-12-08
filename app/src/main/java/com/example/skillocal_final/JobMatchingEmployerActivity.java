@@ -21,18 +21,19 @@ import androidx.appcompat.widget.Toolbar;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import retrofit2.Call;
 import retrofit2.Response;
 
-public class  JobMatchingEmployerActivity extends AppCompatActivity {
+public class JobMatchingEmployerActivity extends AppCompatActivity {
 
     private LinearLayout layoutContainer;  // layout_employer from XML
     private EditText searchBar;
@@ -188,7 +189,61 @@ public class  JobMatchingEmployerActivity extends AppCompatActivity {
                 List<Training> allTrainings = fetchAllTraining();
                 List<Industry> allIndustry = fetchAllIndustry();
 
-                // For each vacancy compute top3
+                // Build a map of userId -> aggregated applicant text (from preloaded tables) once per vacancy loop
+                // We'll rebuild per vacancy because matching is per vacancy words, but the aggregation of applicant text can be reused.
+                // Collect set of userIds that appear in any of the worker tables
+                Set<Integer> allUserIdsSet = new HashSet<>();
+                if (allWorkExp != null) {
+                    for (WorkExperience w : allWorkExp) if (w != null) allUserIdsSet.add(w.getUserId());
+                }
+                if (allElig != null) {
+                    for (Eligibility e : allElig) if (e != null && e.getUserId() != null) allUserIdsSet.add(e.getUserId());
+                }
+                if (allTrainings != null) {
+                    for (Training t : allTrainings) if (t != null && t.getUserId() != null) allUserIdsSet.add(t.getUserId());
+                }
+
+                // Pre-aggregate applicant texts (userId -> combined lowercase string)
+                Map<Integer, String> applicantCombinedText = new HashMap<>();
+                for (Integer uid : allUserIdsSet) applicantCombinedText.put(uid, "");
+
+                if (allWorkExp != null) {
+                    for (WorkExperience w : allWorkExp) {
+                        if (w == null ) continue;
+                        Integer uid = w.getUserId();
+                        String prev = applicantCombinedText.getOrDefault(uid, "");
+                        StringBuilder sb = new StringBuilder(prev);
+                        if (w.getPosition() != null) sb.append(" ").append(w.getPosition());
+                        if (w.getCompany() != null) sb.append(" ").append(w.getCompany());
+                        if (w.getAddress() != null) sb.append(" ").append(w.getAddress());
+                        applicantCombinedText.put(uid, sb.toString().toLowerCase(Locale.getDefault()));
+                    }
+                }
+
+                if (allElig != null) {
+                    for (Eligibility el : allElig) {
+                        if (el == null || el.getUserId() == null) continue;
+                        Integer uid = el.getUserId();
+                        String prev = applicantCombinedText.getOrDefault(uid, "");
+                        StringBuilder sb = new StringBuilder(prev);
+                        if (el.getName() != null) sb.append(" ").append(el.getName());
+                        applicantCombinedText.put(uid, sb.toString().toLowerCase(Locale.getDefault()));
+                    }
+                }
+
+                if (allTrainings != null) {
+                    for (Training tr : allTrainings) {
+                        if (tr == null || tr.getUserId() == null) continue;
+                        Integer uid = tr.getUserId();
+                        String prev = applicantCombinedText.getOrDefault(uid, "");
+                        StringBuilder sb = new StringBuilder(prev);
+                        if (tr.getName() != null) sb.append(" ").append(tr.getName());
+                        if (tr.getSkillsAcquired() != null) sb.append(" ").append(tr.getSkillsAcquired());
+                        applicantCombinedText.put(uid, sb.toString().toLowerCase(Locale.getDefault()));
+                    }
+                }
+
+                // For each vacancy compute top3 using percentage scoring (Option A + Option 2)
                 for (JobVacancy vac : vacancies) {
                     int vacancyId = vac.getVacancy_id();
                     String jobTitle = vac.getJob_title();
@@ -220,58 +275,64 @@ public class  JobMatchingEmployerActivity extends AppCompatActivity {
                         Log.e(TAG, "Establishment fetch failed: " + e.getMessage());
                     }
 
-                    // Build search terms (same order as JS)
-                    List<String> searchTerms = new ArrayList<>();
-                    if (remarks != null && !remarks.trim().isEmpty()) searchTerms.add(remarks);
-                    if (establishmentName != null && !establishmentName.trim().isEmpty()) searchTerms.add(establishmentName);
-                    if (industryName != null && !industryName.trim().isEmpty()) searchTerms.add(industryName);
-                    if (jobTitle != null && !jobTitle.trim().isEmpty()) searchTerms.add(jobTitle);
+                    // Build vacancy word list (Option A: count ALL individual words)
+                    List<String> vacancyWords = new ArrayList<>();
+                    if (remarks != null && !remarks.trim().isEmpty()) {
+                        for (String w : remarks.trim().toLowerCase(Locale.getDefault()).split("\\s+")) {
+                            if (!w.isEmpty()) vacancyWords.add(w);
+                        }
+                    }
+                    if (establishmentName != null && !establishmentName.trim().isEmpty()) {
+                        for (String w : establishmentName.trim().toLowerCase(Locale.getDefault()).split("\\s+")) {
+                            if (!w.isEmpty()) vacancyWords.add(w);
+                        }
+                    }
+                    if (industryName != null && !industryName.trim().isEmpty()) {
+                        for (String w : industryName.trim().toLowerCase(Locale.getDefault()).split("\\s+")) {
+                            if (!w.isEmpty()) vacancyWords.add(w);
+                        }
+                    }
+                    if (jobTitle != null && !jobTitle.trim().isEmpty()) {
+                        for (String w : jobTitle.trim().toLowerCase(Locale.getDefault()).split("\\s+")) {
+                            if (!w.isEmpty()) vacancyWords.add(w);
+                        }
+                    }
 
-                    // If no search terms, create a "No Match Found" card quickly
-                    if (searchTerms.isEmpty()) {
+                    // If no search terms / words, create a "No Match Found" card quickly
+                    if (vacancyWords.isEmpty()) {
                         final View card = buildNoMatchCard(vacancyId, jobTitle, industryName, establishmentName, remarks, status);
                         runOnUiThread(() -> layoutContainer.addView(card));
                         continue;
                     }
 
-                    // Score across tables
-                    Map<Integer, Double> scores = new HashMap<>();
+                    final int totalWordsInVacancy = vacancyWords.size();
 
-                    // WorkExperience (weights 2)
-                    for (WorkExperience w : allWorkExp) {
-                        double pts = 0;
-                        pts += scoreField(w.getPosition(), searchTerms, 2.0);
-                        pts += scoreField(w.getAddress(), searchTerms, 2.0);
-                        pts += scoreField(w.getCompany(), searchTerms, 2.0);
-                        if (pts > 0) {
-                            Integer uid = w.getUserId();
-                            scores.put(uid, scores.getOrDefault(uid, 0.0) + pts);
+                    // Now compute matched words per user (Option 2: each matched word = 1 point)
+                    Map<Integer, Integer> matchedCounts = new HashMap<>();
+
+                    for (Map.Entry<Integer, String> e : applicantCombinedText.entrySet()) {
+                        Integer uid = e.getKey();
+                        String combined = e.getValue() == null ? "" : e.getValue();
+                        int matched = 0;
+                        // For each vacancy word, check if it's contained in applicant combined text
+                        for (String vw : vacancyWords) {
+                            if (vw == null || vw.isEmpty()) continue;
+                            if (combined.contains(vw)) {
+                                matched++;
+                            }
                         }
+                        if (matched > 0) matchedCounts.put(uid, matched);
                     }
 
-                    // Eligibility (weight 1)
-                    for (Eligibility el : allElig) {
-                        double pts = scoreField(el.getName(), searchTerms, 1.0);
-                        if (pts > 0) {
-                            Integer uid = el.getUserId();
-                            scores.put(uid, scores.getOrDefault(uid, 0.0) + pts);
-                        }
+                    // Convert matchedCounts to percentage map (uid -> percent)
+                    Map<Integer, Double> percentMap = new HashMap<>();
+                    for (Map.Entry<Integer, Integer> mc : matchedCounts.entrySet()) {
+                        double percent = (mc.getValue() / (double) totalWordsInVacancy) * 100.0;
+                        percentMap.put(mc.getKey(), percent);
                     }
 
-                    // Trainings (weight 1.5)
-                    for (Training t : allTrainings) {
-                        double pts = 0;
-                        pts += scoreField(t.getName(), searchTerms, 1.5);
-                        pts += scoreField(t.getSkillsAcquired(), searchTerms, 1.5);
-                        if (pts > 0) {
-                            Integer uid = t.getUserId();
-                            scores.put(uid, scores.getOrDefault(uid, 0.0) + pts);
-                        }
-                    }
-
-                    // Prepare top3 list
-                    List<Map.Entry<Integer, Double>> ranked = new ArrayList<>(scores.entrySet());
-                    // sort descending by points
+                    // Prepare ranked list by percentage (descending)
+                    List<Map.Entry<Integer, Double>> ranked = new ArrayList<>(percentMap.entrySet());
                     Collections.sort(ranked, (a, b) -> Double.compare(b.getValue(), a.getValue()));
 
                     // If no matches
@@ -410,7 +471,7 @@ public class  JobMatchingEmployerActivity extends AppCompatActivity {
 
     // --------------------------------------------------------------------
     // Build a match card showing top 3
-    // topList: entries (user_id -> points)
+    // topList: entries (user_id -> percentage)
     // topUsers: parallel list of User objects in same order (size matches topList.size())
     private View buildMatchCard(int vacancyId, String jobTitle, String industryName, String establishmentName, String remarks, String status,
                                 List<Map.Entry<Integer, Double>> topList, List<User> topUsers) {
@@ -442,15 +503,15 @@ public class  JobMatchingEmployerActivity extends AppCompatActivity {
         card.addView(meta);
         card.addView(remarkTV);
 
-        // Top 3 lines
+        // Top 3 lines (show percentage instead of raw points)
         for (int i = 0; i < topList.size(); i++) {
             Map.Entry<Integer, Double> entry = topList.get(i);
             User u = (i < topUsers.size() ? topUsers.get(i) : null);
             String name = (u != null ? formatUserFullName(u) : ("User ID: " + entry.getKey()));
-            double pts = entry.getValue();
+            double pct = entry.getValue();
 
             TextView matchLine = new TextView(this);
-            matchLine.setText(String.format(Locale.getDefault(), "Top %d: %s — %.1f pts", i+1, name, pts));
+            matchLine.setText(String.format(Locale.getDefault(), "Top %d: %s — %.2f%%", i+1, name, pct));
             matchLine.setPadding(0, 8, 0, 8);
             card.addView(matchLine);
         }
@@ -470,7 +531,7 @@ public class  JobMatchingEmployerActivity extends AppCompatActivity {
     }
 
     // --------------------------------------------------------------------
-    // Scoring helper: identical to your JS version
+    // Scoring helper: identical to your JS version (kept for compatibility)
     private double scoreField(String text, List<String> terms, double weight) {
         if (text == null) return 0.0;
         String lower = text.toLowerCase(Locale.getDefault());
