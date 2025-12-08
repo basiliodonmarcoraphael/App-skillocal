@@ -212,4 +212,10 @@ public interface ApiServiceWorker {
             @Query("vacancy_id") String vacancyIdFilter
     );
 
+    @GET("Industry")
+    Call<List<Industry>> getAllIndustry(
+            @Query("select") String select
+    );
+
+
 }
