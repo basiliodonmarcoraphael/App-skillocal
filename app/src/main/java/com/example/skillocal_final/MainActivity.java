@@ -36,39 +36,32 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     private ImageView iconMenu, iconKebab;
     private TextView toolbarTitle, tvEstCount, tvJobCount;
 
-    // -------------------------------
-    // ADDED FOR PROFILE PHOTO
-    // -------------------------------
     private ImageView headerProfileImage;
     private TextView headerProfileName;
-
     private TextView headerProfileRole;
+
     private ActivityResultLauncher<String> imagePicker;
-    // -------------------------------
 
     private SharedPreferences sharedPreferences;
     private static final String PREFS_NAME = "SkillocalPrefs";
-    private static final String KEY_ESTABLISHMENTS = "establishments_per_user";
-    private static final String KEY_JOBS = "jobs_per_user";
 
     int establishmentCount;
     int vacancyCount;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        String role = getSharedPreferences("MyRole", MODE_PRIVATE)
-                .getString("role", "Worker");
 
-        String fName = getSharedPreferences("MyRole", MODE_PRIVATE)
-                .getString("fName", "fName"); // default employee
+        // --------------------------
+        // GET NAME & ROLE FROM LOGIN
+        // --------------------------
+        SharedPreferences rolePrefs = getSharedPreferences("MyRole", MODE_PRIVATE);
 
-        String mName = getSharedPreferences("MyRole", MODE_PRIVATE)
-                .getString("mName", "mName"); // default employee
+        String role = rolePrefs.getString("role", "Worker");
+        String fName = rolePrefs.getString("fName", "fName");
+        String mName = rolePrefs.getString("mName", "mName");
+        String lName = rolePrefs.getString("lName", "lName");
 
-        String lName = getSharedPreferences("MyRole", MODE_PRIVATE)
-                .getString("lName", "lName"); // default employee
-
-
+        String fullName = fName + " " + mName + " " + lName;
 
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
@@ -88,19 +81,23 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         iconMenu.setOnClickListener(v -> drawerLayout.openDrawer(GravityCompat.START));
 
         // -------------------------------
-        // GET HEADER VIEW (FIXED IDs)
+        // GET HEADER VIEW
         // -------------------------------
         View headerView = navigationView.getHeaderView(0);
         headerProfileImage = headerView.findViewById(R.id.imgProfileHeader);
         headerProfileName = headerView.findViewById(R.id.tvHeaderName);
-        headerProfileRole = headerView.findViewById(R.id.tvHeaderRole); // new line for role
+        headerProfileRole = headerView.findViewById(R.id.tvHeaderRole);
 
-        SharedPreferences userPrefs = getSharedPreferences("UserAccount", MODE_PRIVATE);
-        headerProfileName.setText(userPrefs.getString("name", fName + " " + mName + " " + lName));
-        headerProfileRole.setText(userPrefs.getString("role", role)); // set role
+        // Set full name and role from MyRole SharedPreferences
+        headerProfileName.setText(fullName.trim());
+        headerProfileRole.setText(role);
 
-        String savedImg = userPrefs.getString("profile_image", null);
-        if (savedImg != null) headerProfileImage.setImageURI(Uri.parse(savedImg));
+        // Load image from UserAccount SharedPreferences (unchanged logic)
+        SharedPreferences imgPrefs = getSharedPreferences("UserAccount", MODE_PRIVATE);
+        String savedImg = imgPrefs.getString("profile_image", null);
+        if (savedImg != null) {
+            headerProfileImage.setImageURI(Uri.parse(savedImg));
+        }
 
         // -------------------------------
         // IMAGE PICKER
@@ -110,7 +107,6 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
                 uri -> {
                     if (uri != null) {
                         headerProfileImage.setImageURI(uri);
-
                         SharedPreferences.Editor editor =
                                 getSharedPreferences("UserAccount", MODE_PRIVATE).edit();
                         editor.putString("profile_image", uri.toString());
@@ -121,8 +117,8 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
         // CLICK TO CHANGE PROFILE
         headerProfileImage.setOnClickListener(v -> imagePicker.launch("image/*"));
-        // -------------------------------
 
+        // NAVIGATION FILTERS BASED ON ROLE
         Menu menu = navigationView.getMenu();
         MenuItem estItem = menu.findItem(R.id.nav_establishments);
         MenuItem empProf = menu.findItem(R.id.nav_employee_profile);
@@ -137,7 +133,6 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
         applicantList.setVisible(false);
 
-        // ROLE FILTER
         if (role.equals("Employer")) {
             carPortfolio.setVisible(false);
             manageEmpProf.setVisible(false);
@@ -152,7 +147,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             applicantList.setVisible(false);
         }
 
-        // LOGOUT POPUP (UNCHANGED)
+        // LOGOUT POPUP
         iconKebab.setOnClickListener(v -> {
             PopupMenu popup = new PopupMenu(MainActivity.this, v);
             popup.getMenuInflater().inflate(R.menu.kebab_menu, popup.getMenu());
@@ -174,17 +169,23 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
         // LOAD COUNTS
         loadEstablishments(new CountCallback() {
-            @Override public void onSuccess(int count) {
+            @Override
+            public void onSuccess(int count) {
                 establishmentCount = count;
                 loadJobVacancies(new CountCallback() {
-                    @Override public void onSuccess(int count) {
+                    @Override
+                    public void onSuccess(int count) {
                         vacancyCount = count;
                         updateCounts();
                     }
-                    @Override public void onError(String msg) {}
+
+                    @Override
+                    public void onError(String msg) {}
                 });
             }
-            @Override public void onError(String msg) {}
+
+            @Override
+            public void onError(String msg) {}
         });
     }
 

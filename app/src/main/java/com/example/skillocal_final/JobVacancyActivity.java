@@ -25,12 +25,10 @@ import androidx.appcompat.widget.Toolbar;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
-import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -39,16 +37,15 @@ import retrofit2.Response;
 public class JobVacancyActivity extends AppCompatActivity {
 
     private LinearLayout layoutJobs;
-    private ArrayList<JobVacancy> jobs;
-    private List<Establishment> establishments;
-    private List<JobApplication> jobApp;
-    private List<Industry> industry;
+    private ArrayList<JobVacancy> jobs = new ArrayList<>();
+    private List<Establishment> establishments = new ArrayList<>();
+    private List<JobApplication> jobApp = new ArrayList<>();
+    private List<Industry> industry = new ArrayList<>();
     private List<String> empType;
     private SharedPreferences sharedPreferences;
     private String currentUserEmail;
 
     private Integer currentId;
-
     private static final String PREFS_NAME = "SkillocalPrefs";
 
     ApiServiceJobVacancy api = ApiInstance.getApiJobVacancy();
@@ -61,7 +58,12 @@ public class JobVacancyActivity extends AppCompatActivity {
                 .getInt("userId", 0);
         setContentView(R.layout.activity_job_vacancy);
 
-        empType = new ArrayList<>(List.of("Full-Time", "Part-Time", "Contract", "Internship", "Others"));
+        empType = new ArrayList<>();
+        empType.add("Full-Time");
+        empType.add("Part-Time");
+        empType.add("Contract");
+        empType.add("Internship");
+        empType.add("Others");
 
         Toolbar toolbar = findViewById(R.id.toolbar_job);
         setSupportActionBar(toolbar);
@@ -76,7 +78,6 @@ public class JobVacancyActivity extends AppCompatActivity {
         currentUserEmail = getSharedPreferences("UserSession", MODE_PRIVATE)
                 .getString("email", "guest@user.com");
 
-        jobs = new ArrayList<>();
         loadJobs();
 
         fabAdd.setOnClickListener(v -> showJobDialog(null));
@@ -96,71 +97,13 @@ public class JobVacancyActivity extends AppCompatActivity {
         searchIcon.setOnClickListener(v -> filterJobs(etSearch.getText().toString().toLowerCase()));
     }
 
-    private void jobsExt(){
-        // Load Jobs
-        api.getAllJobVacancyByUserId("*", "eq." + currentId, "vacancy_id.asc")
-                .enqueue(new Callback<List<JobVacancy>>() {
-                    @Override
-                    public void onResponse(@NonNull Call<List<JobVacancy>> call, @NonNull Response<List<JobVacancy>> response) {
-                        if (response.isSuccessful()) {
-                            List<JobVacancy> resList = response.body();
-                            layoutJobs.removeAllViews();
-                            jobs.clear();
-                            assert resList != null;
-                            for (JobVacancy e : resList) {
-                                jobs.add(e);
-                                addJobToLayout(e);
-                            }
-                        }
-                    }
-                    @Override
-                    public void onFailure(@NonNull Call<List<JobVacancy>> call, @NonNull Throwable t) {
-                        Log.e("API", "Failed: " + t.getMessage());
-                    }
-                });
-    }
-
-    private void getAllApplicants(){
-        // Load Jobs
-        api.getAllJobApplication("*")
-                .enqueue(new Callback<List<JobApplication>>() {
-                    @Override
-                    public void onResponse(@NonNull Call<List<JobApplication>> call, @NonNull Response<List<JobApplication>> response) {
-                        if (response.isSuccessful()) {
-                            jobApp = response.body();
-                            jobsExt();
-                        }
-                    }
-                    @Override
-                    public void onFailure(@NonNull Call<List<JobApplication>> call, @NonNull Throwable t) {
-                        Log.e("API", "Failed: " + t.getMessage());
-                    }
-                });
-    }
-
-    public List<JobApplication> filterByJobVacancyId(List<JobApplication> list, int jobVacancyId) {
-        List<JobApplication> result = new ArrayList<>();
-
-        if (list == null) {
-            Log.e("FILTER", "List is NULL — make sure API or DB returned data.");
-            return result; // return empty list instead of crashing
-        }
-
-        for (JobApplication app : list) {
-            if (app.getJob_vacancy_id() != null &&
-                    app.getJob_vacancy_id() == jobVacancyId) {
-                result.add(app);
-            }
-        }
-
-        return result;
-    }
-
     @Override
     protected void onResume() {
         super.onResume();
         loadJobs();   // always refresh when coming back
     }
+
+    // --------------------------- DATA LOADING ---------------------------
 
     private void loadJobs() {
         // Load Establishments
@@ -168,14 +111,16 @@ public class JobVacancyActivity extends AppCompatActivity {
                 .enqueue(new Callback<List<Establishment>>() {
                     @Override
                     public void onResponse(@NonNull Call<List<Establishment>> call, @NonNull Response<List<Establishment>> response) {
-                        if (response.isSuccessful()){
+                        if (response.isSuccessful() && response.body() != null) {
                             establishments = response.body();
                             getAllApplicants();
+                        } else {
+                            Log.e("API", "Establishments empty or failed");
                         }
                     }
                     @Override
                     public void onFailure(@NonNull Call<List<Establishment>> call, @NonNull Throwable t) {
-                        Log.e("API", "Failed: " + t.getMessage());
+                        Log.e("API", "Failed to load establishments: " + t.getMessage());
                     }
                 });
 
@@ -183,31 +128,76 @@ public class JobVacancyActivity extends AppCompatActivity {
         apiExt.getAllIndustry("*").enqueue(new Callback<List<Industry>>() {
             @Override
             public void onResponse(@NonNull Call<List<Industry>> call, @NonNull Response<List<Industry>> response) {
-                if (response.isSuccessful()) industry = response.body();
+                if (response.isSuccessful() && response.body() != null) {
+                    industry = response.body();
+                } else {
+                    Log.e("API", "Industries empty or failed");
+                }
             }
             @Override
             public void onFailure(@NonNull Call<List<Industry>> call, @NonNull Throwable t) {
-                Log.e("API", "Failed: " + t.getMessage());
+                Log.e("API", "Failed to load industries: " + t.getMessage());
             }
         });
     }
 
+    private void getAllApplicants() {
+        api.getAllJobApplication("*")
+                .enqueue(new Callback<List<JobApplication>>() {
+                    @Override
+                    public void onResponse(@NonNull Call<List<JobApplication>> call, @NonNull Response<List<JobApplication>> response) {
+                        if (response.isSuccessful() && response.body() != null) {
+                            jobApp = response.body();
+                        }
+                        loadJobsFromAPI();
+                    }
+                    @Override
+                    public void onFailure(@NonNull Call<List<JobApplication>> call, @NonNull Throwable t) {
+                        Log.e("API", "Failed to load applicants: " + t.getMessage());
+                        loadJobsFromAPI(); // still load jobs even if applicants fail
+                    }
+                });
+    }
+
+    private void loadJobsFromAPI() {
+        api.getAllJobVacancyByUserId("*", "eq." + currentId, "vacancy_id.asc")
+                .enqueue(new Callback<List<JobVacancy>>() {
+                    @Override
+                    public void onResponse(@NonNull Call<List<JobVacancy>> call, @NonNull Response<List<JobVacancy>> response) {
+                        if (response.isSuccessful() && response.body() != null) {
+                            layoutJobs.removeAllViews();
+                            jobs.clear();
+                            jobs.addAll(response.body());
+                            for (JobVacancy job : jobs) addJobToLayout(job);
+                        }
+                    }
+                    @Override
+                    public void onFailure(@NonNull Call<List<JobVacancy>> call, @NonNull Throwable t) {
+                        Log.e("API", "Failed to load jobs: " + t.getMessage());
+                    }
+                });
+    }
+
+    // --------------------------- UI HELPERS ---------------------------
+
     private void addJobToLayout(JobVacancy job) {
         View itemView = LayoutInflater.from(this).inflate(R.layout.item_job_vacancy, layoutJobs, false);
+
         TextView tvJobInfo = itemView.findViewById(R.id.tv_job_name);
         ImageView btnEdit = itemView.findViewById(R.id.btn_edit_job);
         ImageView btnDelete = itemView.findViewById(R.id.btn_delete_job);
         ImageView btnApplicant = itemView.findViewById(R.id.btn_applicant);
+
         List<JobApplication> jobList = filterByJobVacancyId(jobApp, job.getVacancy_id());
 
-        // 🔥 Hide edit & delete buttons if job is CLOSED
         if ("Closed".equalsIgnoreCase(job.getStatus())) {
             btnEdit.setVisibility(View.GONE);
             btnDelete.setVisibility(View.GONE);
         }
 
-        String estName = Objects.requireNonNull(findEstablishmentById(establishments, job.getEstablishment_id()))
-                .getEstablishmentName();
+        Establishment est = findEstablishmentById(establishments, job.getEstablishment_id());
+        String estName = est != null ? est.getEstablishmentName() : "Unknown Establishment";
+
         String info = job.getJob_title() + " at " + estName + " - " + job.getStatus()
                 + "\nLocation: " + job.getLocation()
                 + "\nEmployment Type: " + job.getEmployment_type()
@@ -215,7 +205,7 @@ public class JobVacancyActivity extends AppCompatActivity {
                 + "\nCreated: " + job.getCreated_date()
                 + " | Reviewed: " + job.getReviewed_date()
                 + " by " + job.getReviewed_by()
-                + "\nApplicants: "+ jobList.size();
+                + "\nApplicants: " + jobList.size();
 
         tvJobInfo.setText(info);
 
@@ -236,7 +226,24 @@ public class JobVacancyActivity extends AppCompatActivity {
         layoutJobs.addView(itemView);
     }
 
+    private void filterJobs(String query) {
+        layoutJobs.removeAllViews();
+        if (jobs == null || jobs.isEmpty()) return;
+        for (JobVacancy job : jobs) {
+            if (job.getJob_title() != null && job.getJob_title().toLowerCase().contains(query)) {
+                addJobToLayout(job);
+            }
+        }
+    }
+
+    // --------------------------- DIALOG ---------------------------
+
     private void showJobDialog(JobVacancy jobObj) {
+        if (industry == null || industry.isEmpty() || establishments == null || establishments.isEmpty()) {
+            Toast.makeText(this, "Please wait, loading data...", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle(jobObj == null ? "Add Job Vacancy" : "Edit Job Vacancy");
 
@@ -253,7 +260,7 @@ public class JobVacancyActivity extends AppCompatActivity {
         EditText etReviewedDate = view.findViewById(R.id.et_reviewed_date);
         EditText etReviewedBy = view.findViewById(R.id.et_reviewed_by);
 
-        // Populate spinners
+        // Populate spinners safely
         ArrayAdapter<String> empAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, empType);
         empAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spnEmpType.setAdapter(empAdapter);
@@ -263,13 +270,15 @@ public class JobVacancyActivity extends AppCompatActivity {
         statusAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spnStatus.setAdapter(statusAdapter);
 
-        ArrayAdapter<String> indAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item,
-                industry.stream().map(Industry::getIndustry_name).collect(Collectors.toList()));
+        ArrayList<String> indNames = new ArrayList<>();
+        for (Industry i : industry) indNames.add(i.getIndustry_name());
+        ArrayAdapter<String> indAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, indNames);
         indAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spnIndustry.setAdapter(indAdapter);
 
-        ArrayAdapter<String> estAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item,
-                establishments.stream().map(Establishment::getEstablishmentName).collect(Collectors.toList()));
+        ArrayList<String> estNames = new ArrayList<>();
+        for (Establishment e : establishments) estNames.add(e.getEstablishmentName());
+        ArrayAdapter<String> estAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, estNames);
         estAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spnEstablishment.setAdapter(estAdapter);
 
@@ -280,7 +289,7 @@ public class JobVacancyActivity extends AppCompatActivity {
             etCreatedDate.setText(jobObj.getCreated_date());
             etReviewedDate.setText(jobObj.getReviewed_date());
             etReviewedBy.setText(jobObj.getReviewed_by());
-            spnStatus.setSelection(jobObj.getStatus().equalsIgnoreCase("Active") ? 0 : 1);
+            spnStatus.setSelection("Active".equalsIgnoreCase(jobObj.getStatus()) ? 0 : 1);
             spnEmpType.setSelection(empType.indexOf(jobObj.getEmployment_type()));
             spnIndustry.setSelection(findIndexInd(industry, jobObj.getIndustry_id()));
             spnEstablishment.setSelection(findIndexEst(establishments, jobObj.getEstablishment_id()));
@@ -309,8 +318,9 @@ public class JobVacancyActivity extends AppCompatActivity {
             }
 
             JobVacancy job = new JobVacancy(
-                     estID, status, remark, created, reviewed, reviewedBy, title, indID, loc,
-                    empTypeName, currentId);
+                    estID, status, remark, created, reviewed, reviewedBy, title, indID, loc,
+                    empTypeName, currentId
+            );
 
             if (jobObj == null) saveJobs(job, this);
             else updateJobVacancy(job, jobObj.getVacancy_id());
@@ -330,25 +340,21 @@ public class JobVacancyActivity extends AppCompatActivity {
                 editText.setText((month + 1) + "/" + dayOfMonth + "/" + year), y, m, d).show();
     }
 
-    private void filterJobs(String query) {
-        layoutJobs.removeAllViews();
-        for (JobVacancy job : jobs) {
-            if (job.getJob_title().toLowerCase().contains(query)) addJobToLayout(job);
-        }
-    }
+    // --------------------------- JOB ACTIONS ---------------------------
 
     private void saveJobs(JobVacancy job, Context cont) {
         api.insertJobVacancy(job).enqueue(new Callback<Void>() {
             @Override
             public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> response) {
-                if (response.isSuccessful()){
+                if (response.isSuccessful()) {
                     Toast.makeText(cont, "Successfully Saved", Toast.LENGTH_SHORT).show();
                     loadJobs();
-                }else{
+                } else {
                     Log.e("API", "Error body: " + response.errorBody());
                     Toast.makeText(cont, "HTTP " + response.code(), Toast.LENGTH_SHORT).show();
                 }
             }
+
             @Override
             public void onFailure(@NonNull Call<Void> call, @NonNull Throwable t) {
                 Toast.makeText(cont, "Error: " + t.getMessage(), Toast.LENGTH_SHORT).show();
@@ -363,6 +369,7 @@ public class JobVacancyActivity extends AppCompatActivity {
             public void onResponse(@NonNull Call<JobVacancy> call, @NonNull Response<JobVacancy> response) {
                 if (response.isSuccessful()) loadJobs();
             }
+
             @Override
             public void onFailure(@NonNull Call<JobVacancy> call, @NonNull Throwable t) {
                 Log.e("API", "Network error: " + t.getMessage());
@@ -376,6 +383,7 @@ public class JobVacancyActivity extends AppCompatActivity {
             public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> response) {
                 loadJobs();
             }
+
             @Override
             public void onFailure(@NonNull Call<Void> call, @NonNull Throwable t) {
                 loadJobs();
@@ -383,28 +391,48 @@ public class JobVacancyActivity extends AppCompatActivity {
         });
     }
 
+    // --------------------------- HELPERS ---------------------------
+
     private Establishment findEstablishmentById(List<Establishment> list, Integer id) {
+        if (list == null) return null;
         for (Establishment e : list) if (Objects.equals(e.getEstablishment_id(), id)) return e;
         return null;
     }
 
     private int findIndexEst(List<Establishment> list, Integer id) {
-        for (int i = 0; i < list.size(); i++) if (Objects.equals(list.get(i).getEstablishment_id(), id)) return i;
+        if (list == null) return 0;
+        for (int i = 0; i < list.size(); i++)
+            if (Objects.equals(list.get(i).getEstablishment_id(), id)) return i;
         return 0;
     }
 
     private int findEstIdByName(List<Establishment> list, String name) {
+        if (list == null) return 0;
         for (Establishment e : list) if (Objects.equals(e.getEstablishmentName(), name)) return e.getEstablishment_id();
         return 0;
     }
 
     private int findIndexInd(List<Industry> list, Integer id) {
-        for (int i = 0; i < list.size(); i++) if (Objects.equals(list.get(i).getIndustry_id(), id)) return i;
+        if (list == null) return 0;
+        for (int i = 0; i < list.size(); i++)
+            if (Objects.equals(list.get(i).getIndustry_id(), id)) return i;
         return 0;
     }
 
     private int findIndIdByName(List<Industry> list, String name) {
+        if (list == null) return 0;
         for (Industry e : list) if (Objects.equals(e.getIndustry_name(), name)) return e.getIndustry_id();
         return 0;
+    }
+
+    public List<JobApplication> filterByJobVacancyId(List<JobApplication> list, int jobVacancyId) {
+        List<JobApplication> result = new ArrayList<>();
+        if (list == null) return result;
+        for (JobApplication app : list) {
+            if (app.getJob_vacancy_id() != null && app.getJob_vacancy_id() == jobVacancyId) {
+                result.add(app);
+            }
+        }
+        return result;
     }
 }

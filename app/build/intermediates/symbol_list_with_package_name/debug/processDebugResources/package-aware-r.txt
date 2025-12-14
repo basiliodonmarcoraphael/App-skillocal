@@ -3368,7 +3368,9 @@ id enterAlways
 id enterAlwaysCollapsed
 id escape
 id etAddress
+id etBarangay
 id etBirthday
+id etCity
 id etConfirmPassword
 id etEmail
 id etFirstName
@@ -3376,8 +3378,10 @@ id etForgotEmail
 id etLastName
 id etMiddleInitial
 id etMiddleName
+id etMunicipality
 id etPassword
 id etPhone
+id etStreet
 id etSuffix
 id etSurname
 id et_address
