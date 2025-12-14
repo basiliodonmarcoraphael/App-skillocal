@@ -18,6 +18,12 @@ public class User {
     private  String address;
     private  String contact_number;
 
+    private String street;
+
+    private String barangay;
+    private String city;
+    private String municipality;
+
     private  String password;
 
     public User(){} // for retrofit
@@ -28,7 +34,7 @@ public class User {
             String email,
             String firstName,
             String middleName, String lastName, String suffix,
-            String birthDate, String sex, String civilStatus, String address, String contact_number)
+            String birthDate, String sex, String civilStatus, String contact_number, String street, String barangay, String city, String municipality)
     {
 
 //        this.user_id = user_id;
@@ -44,6 +50,10 @@ public class User {
         this.civilStatus = civilStatus;
         this.address = address;
         this.contact_number = contact_number;
+        this.street = street;
+        this.barangay = barangay;
+        this.city = city;
+        this.municipality = municipality;
 
     }
 
@@ -63,8 +73,13 @@ public class User {
 
     public String getAddress(){return address;}
     public String getContactNumber(){return contact_number;}
-
+    public String getStreet(){return street;}
+    public String getCity(){return city;}
+    public String getBarangay(){return barangay;}
+    public String getMunicipality(){return municipality;}
     public String getRole(){return role;}
+
+
 
     public void setUser_id(int id){
         this.user_id = id;
@@ -73,5 +88,7 @@ public class User {
     public void setFirstName(String name){
         this.firstName = name;
     }
+
+
 
 }

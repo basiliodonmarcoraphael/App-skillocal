@@ -42,10 +42,10 @@
                     "from": {
                         "startLines": "1",
                         "startColumns": "4",
-                        "startOffsets": "64",
+                        "startOffsets": "63",
                         "endLines": "2",
                         "endColumns": "12",
-                        "endOffsets": "164"
+                        "endOffsets": "162"
                     },
                     "to": {
                         "startLines": "2",

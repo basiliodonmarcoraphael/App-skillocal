@@ -117,15 +117,59 @@
                 android:layout_marginBottom="12dp"/>
 
             <!-- Address -->
+<!--            <EditText-->
+<!--                android:id="@+id/etAddress"-->
+<!--                android:hint="Address"-->
+<!--                android:layout_width="match_parent"-->
+<!--                android:layout_height="48dp"-->
+<!--                android:drawableStart="@drawable/ic_location"-->
+<!--                android:drawablePadding="10dp"-->
+<!--                android:padding="12dp"-->
+<!--                android:layout_marginBottom="12dp"/>-->
+
+            <!-- Street -->
             <EditText
-                android:id="@+id/etAddress"
-                android:hint="Address"
+                android:id="@+id/etStreet"
+                android:hint="Street"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
-                android:drawableStart="@drawable/ic_location"
+                android:drawableStart="@drawable/ic_person"
                 android:drawablePadding="10dp"
                 android:padding="12dp"
-                android:layout_marginBottom="12dp"/>
+                android:layout_marginBottom="16dp"/>
+
+            <!-- Brgy -->
+            <EditText
+                android:id="@+id/etBarangay"
+                android:hint="Barangay"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:drawableStart="@drawable/ic_person"
+                android:drawablePadding="10dp"
+                android:padding="12dp"
+                android:layout_marginBottom="16dp"/>
+
+            <!-- City -->
+            <EditText
+                android:id="@+id/etCity"
+                android:hint="City"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:drawableStart="@drawable/ic_person"
+                android:drawablePadding="10dp"
+                android:padding="12dp"
+                android:layout_marginBottom="16dp"/>
+
+            <!-- Municipality -->
+            <EditText
+                android:id="@+id/etMunicipality"
+                android:hint="Municipality"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:drawableStart="@drawable/ic_person"
+                android:drawablePadding="10dp"
+                android:padding="12dp"
+                android:layout_marginBottom="16dp"/>
 
             <!-- Phone -->
             <EditText
@@ -177,6 +221,8 @@
                 android:drawablePadding="10dp"
                 android:padding="12dp"
                 android:layout_marginBottom="16dp"/>
+
+
 
             <!-- Save Button -->
             <Button

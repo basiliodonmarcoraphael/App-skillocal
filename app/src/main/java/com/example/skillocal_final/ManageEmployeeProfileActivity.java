@@ -30,7 +30,7 @@ public class ManageEmployeeProfileActivity extends AppCompatActivity {
     ApiServiceWorker api = ApiInstance.getApiWorker();
     private int currentId;
     private EditText etFirstName, etMiddleName, etLastName, etSuffix;
-    private EditText etAddress, etPhone, etBirthday, etEmail;
+    private EditText etPhone, etBirthday, etEmail, etStreet, etBarangay, etCity, etMunicipality;
     private Spinner spinnerSex, spinnerCivilStatus;
     private Button btnSave;
     private ImageView iconBack;
@@ -53,10 +53,14 @@ public class ManageEmployeeProfileActivity extends AppCompatActivity {
         etMiddleName = findViewById(R.id.etMiddleName);
         etLastName = findViewById(R.id.etLastName);
         etSuffix = findViewById(R.id.etSuffix);
-        etAddress = findViewById(R.id.etAddress);
+//        etAddress = findViewById(R.id.etAddress);
         etPhone = findViewById(R.id.etPhone);
         etBirthday = findViewById(R.id.etBirthday);
         etEmail = findViewById(R.id.etEmail);
+        etStreet = findViewById(R.id.etStreet);
+        etBarangay = findViewById(R.id.etBarangay);
+        etCity = findViewById(R.id.etCity);
+        etMunicipality = findViewById(R.id.etMunicipality);
         spinnerSex = findViewById(R.id.spinnerSex);
         spinnerCivilStatus = findViewById(R.id.spinnerCivilStatus);
         btnSave = findViewById(R.id.btnSave);
@@ -147,7 +151,10 @@ public class ManageEmployeeProfileActivity extends AppCompatActivity {
         String middleName = etMiddleName.getText().toString().trim();
         String lastName = etLastName.getText().toString();
         String suffix = etSuffix.getText().toString().trim();
-        String address = etAddress.getText().toString().trim();
+        String street = etStreet.getText().toString().trim();
+        String barangay = etBarangay.getText().toString().trim();
+        String city = etCity.getText().toString().trim();
+        String municipality = etMunicipality.getText().toString().trim();
         String phone = etPhone.getText().toString().trim();
         String sex = spinnerSex.getSelectedItem().toString();
         String civilStatus = spinnerCivilStatus.getSelectedItem().toString();
@@ -156,7 +163,7 @@ public class ManageEmployeeProfileActivity extends AppCompatActivity {
 
 
         // VALIDATION — dialog stays open
-        if (firstName.isEmpty() || lastName.isEmpty() || address.isEmpty() || phone.isEmpty() || email.isEmpty() || birthDate.isEmpty()) {
+        if (firstName.isEmpty() || lastName.isEmpty() || municipality.isEmpty() || barangay.isEmpty() || city.isEmpty() || phone.isEmpty() || email.isEmpty() || birthDate.isEmpty()) {
             Toast.makeText(this, "Please fill in all required fields", Toast.LENGTH_SHORT).show();
             return; // Do NOT dismiss dialog
         }
@@ -171,8 +178,11 @@ public class ManageEmployeeProfileActivity extends AppCompatActivity {
                 birthDate,
                 sex,
                 civilStatus,
-                address,
-                phone
+                phone,
+                street,
+                barangay,
+                city,
+                municipality
         );
 
         updateUser(user, userId);
@@ -204,8 +214,17 @@ public class ManageEmployeeProfileActivity extends AppCompatActivity {
                         if (e.getSuffix() != null) {
                             etSuffix.setText(e.getSuffix());
                         }
-                        if (e.getAddress() != null) {
-                            etAddress.setText(e.getAddress());
+                        if (e.getStreet() != null) {
+                            etStreet.setText(e.getStreet());
+                        }
+                        if (e.getBarangay() != null) {
+                            etBarangay.setText(e.getBarangay());
+                        }
+                        if (e.getCity() != null) {
+                            etCity.setText(e.getCity());
+                        }
+                        if (e.getMunicipality() != null) {
+                            etMunicipality.setText(e.getMunicipality());
                         }
                         if (e.getContactNumber() != null) {
                             etPhone.setText(String.valueOf(e.getContactNumber()));
